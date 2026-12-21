@@ -19,6 +19,7 @@ namespace APP\plugins\generic\portico;
 
 use DOMDocument;
 use DOMElement;
+use DOMXPath;
 use PKP\i18n\LocaleConversion;
 
 class PorticoJatsProcessor
@@ -242,10 +243,11 @@ class PorticoJatsProcessor
     /**
      * Portico's metadata XML must not include the article body -- the full text lives
      * in the packaged PDF/EPUB (and, separately, an uploaded JATS XML document, if any).
+     * The open peer review sub-articles keep theirs.
      */
     private static function removeBody(DOMDocument $dom): void
     {
-        foreach (iterator_to_array($dom->getElementsByTagName('body')) as $bodyNode) {
+        foreach (iterator_to_array((new DOMXPath($dom))->query('/article/body')) as $bodyNode) {
             $bodyNode->parentNode->removeChild($bodyNode);
         }
     }
